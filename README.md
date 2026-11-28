@@ -30,6 +30,28 @@ python3 evals.py --model qwen2.5:0.5b --report model-results.json
 
 The harness submits each synthetic invoice separately, validates the returned action, and scores it against the manually labelled answer. It reports unsafe approvals separately because approving the wrong invoice has a different consequence from sending a good invoice for extra review.
 
+## Live Ollama benchmark
+
+These results were observed locally on the same 10 synthetic cases, with one run per configuration. The demo results above measure deterministic rules.
+
+| Configuration | Passed | Unsafe approvals |
+| --- | ---: | ---: |
+| Qwen 2.5 0.5B | 4/10 | 1 |
+| Qwen 2.5 3B | 8/10 | 1 |
+| Qwen 2.5 3B with a prompt clarification | 8/10 | 1 |
+| Qwen 2.5 3B with Python safeguards | 9/10 | 0 |
+
+The 0.5B model approved an exact duplicate. The 3B model caught that duplicate but approved an invoice with no agreed price. Repeating the missing-price rule in the prompt left that failure in place. The Python safeguard checked exact duplicates first and sent invoices with a missing agreed price for review before calling the model. The guarded workflow still raised a false duplicate when history contained a different invoice ID.
+
+Compare raw and guarded runs with separate reports:
+
+```bash
+python3 evals.py --model qwen2.5:3b --report model-results-3b.json
+python3 evals.py --model qwen2.5:3b --guarded --report model-results-3b-guarded.json
+```
+
+These commands use the checked-in prompt. The scores above describe the reported local runs on this small fixture set.
+
 ## Scope
 
 The input is structured invoice data. PDF extraction, supplier-specific IDs, currency conversion, and production approval controls are outside this exercise.
