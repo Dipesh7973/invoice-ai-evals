@@ -45,6 +45,14 @@ def model_decision(invoice, model):
     return json.loads(result["response"])["action"]
 
 
+def guarded_decision(invoice, model):
+    if invoice["invoice_id"] in invoice["previous_invoice_ids"]:
+        return "duplicate"
+    if invoice["agreed_total_cents"] is None:
+        return "review"
+    return model_decision(invoice, model)
+
+
 def evaluate(cases, decide):
     results = []
     for case in cases:
@@ -72,13 +80,20 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--baseline", action="store_true")
     mode.add_argument("--model", help="Name of an installed local Ollama model")
+    parser.add_argument("--guarded", action="store_true",
+                        help="Enforce duplicate and missing-price rules in Python")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
 
+    if args.guarded and not args.model:
+        parser.error("--guarded requires --model")
+
     cases = json.loads((ROOT / "cases.json").read_text())
     if args.model:
+        decision = guarded_decision if args.guarded else model_decision
+
         def decide(invoice):
-            return model_decision(invoice, args.model)
+            return decision(invoice, args.model)
     else:
         def decide(invoice):
             return demo_decision(invoice, args.baseline)
@@ -88,6 +103,7 @@ def main():
     unsafe = sum(row["unsafe_approval"] for row in results)
     report = {
         "system": args.model or ("demo baseline" if args.baseline else "demo revised"),
+        "guarded": args.guarded,
         "passed": counts[True],
         "total": len(results),
         "unsafe_approvals": unsafe,
