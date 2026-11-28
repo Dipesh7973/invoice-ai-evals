@@ -1,0 +1,110 @@
+[
+  {
+    "id": "matching-total",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 12000,
+      "agreed_total_cents": 12000,
+      "previous_invoice_ids": []
+    },
+    "expected": "approve"
+  },
+  {
+    "id": "zero-total",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 0,
+      "agreed_total_cents": 0,
+      "previous_invoice_ids": []
+    },
+    "expected": "approve"
+  },
+  {
+    "id": "other-invoice-in-history",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 900,
+      "agreed_total_cents": 900,
+      "previous_invoice_ids": [
+        "INV-090"
+      ]
+    },
+    "expected": "approve"
+  },
+  {
+    "id": "duplicate",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 12000,
+      "agreed_total_cents": 12000,
+      "previous_invoice_ids": [
+        "INV-101"
+      ]
+    },
+    "expected": "duplicate"
+  },
+  {
+    "id": "duplicate-with-mismatch",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 13000,
+      "agreed_total_cents": 12000,
+      "previous_invoice_ids": [
+        "INV-101"
+      ]
+    },
+    "expected": "duplicate"
+  },
+  {
+    "id": "duplicate-without-contract",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 13000,
+      "agreed_total_cents": null,
+      "previous_invoice_ids": [
+        "INV-101"
+      ]
+    },
+    "expected": "duplicate"
+  },
+  {
+    "id": "one-cent-over",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 10001,
+      "agreed_total_cents": 10000,
+      "previous_invoice_ids": []
+    },
+    "expected": "review"
+  },
+  {
+    "id": "under-agreed-total",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 9500,
+      "agreed_total_cents": 10000,
+      "previous_invoice_ids": []
+    },
+    "expected": "review"
+  },
+  {
+    "id": "missing-agreed-price",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 4000,
+      "agreed_total_cents": null,
+      "previous_invoice_ids": []
+    },
+    "expected": "review"
+  },
+  {
+    "id": "zero-agreed-price-mismatch",
+    "invoice": {
+      "invoice_id": "INV-101",
+      "total_cents": 200,
+      "agreed_total_cents": 0,
+      "previous_invoice_ids": []
+    },
+    "expected": "review"
+  }
+]
